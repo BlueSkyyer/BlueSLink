@@ -44,6 +44,25 @@ export function validateUrl(value, requestUrl) {
     return target.href
 }
 
+export function linkCategory(url) {
+    let host
+    try {
+        host = new URL(url).hostname.toLowerCase().replace(/\.+$/, '')
+    } catch {
+        return 'other'
+    }
+    if (host === 'pan.baidu.com' || host.endsWith('.pan.baidu.com')) return 'baidu'
+    if (host === 'pan.quark.cn' || host.endsWith('.pan.quark.cn')) return 'quark'
+    return 'other'
+}
+
+export function validateNote(value) {
+    if (typeof value !== 'string' || value.length > 120) {
+        throw new HttpError(400, '备注须为不超过 120 个字符的文本。')
+    }
+    return value.trim()
+}
+
 export function formatTime() {
     return new Intl.DateTimeFormat('zh-CN', {
         timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric',
@@ -54,6 +73,7 @@ export function formatTime() {
 export async function createLink(db, request, data) {
     const url = validateUrl(data.url, request.url)
     const customSlug = data.slug === undefined ? null : validateSlug(data.slug)
+    const note = data.note === undefined ? '' : validateNote(data.note)
     const origin = new URL(request.url).origin
     const result = (slug, created) => ({ slug, link: `${origin}/${encodeURIComponent(slug)}`, created })
     const ip = request.headers.get('x-forwarded-for') || request.headers.get('clientIP') || null
@@ -63,11 +83,11 @@ export async function createLink(db, request, data) {
     for (let attempt = 0; attempt < 10; attempt++) {
         const slug = customSlug || randomSlug()
         const insert = await db.prepare(`
-            INSERT INTO links (url, slug, ip, status, ua, create_time)
-            SELECT ?, ?, ?, 1, ?, ?
+            INSERT INTO links (url, slug, ip, status, ua, create_time, note)
+            SELECT ?, ?, ?, 1, ?, ?, ?
             WHERE NOT EXISTS (SELECT 1 FROM links WHERE slug = ?)
               AND (? = 1 OR NOT EXISTS (SELECT 1 FROM links WHERE url = ? AND status = 1))
-        `).bind(url, slug, ip, ua, createdAt, slug, customSlug ? 1 : 0, url).run()
+        `).bind(url, slug, ip, ua, createdAt, note, slug, customSlug ? 1 : 0, url).run()
         if (insert.meta.changes > 0) return result(slug, true)
 
         if (customSlug) {
@@ -82,5 +102,5 @@ export async function createLink(db, request, data) {
     throw new HttpError(503, '暂时无法创建短链，请重试。')
 }
 
-export const LINK_FIELDS = `l.id, l.url, l.slug, l.status, l.create_time,
+export const LINK_FIELDS = `l.id, l.url, l.slug, l.note, l.status, l.create_time,
     (SELECT COUNT(*) FROM logs WHERE logs.slug = l.slug) AS clicks`

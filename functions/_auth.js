@@ -42,9 +42,24 @@ export function checkOrigin(request) {
     }
 }
 
-async function sessionKey(env) {
+export function adminOrigin(request, env) {
+    const url = new URL(request.url)
+    const local = ['localhost', '127.0.0.1'].includes(url.hostname)
+    if (env.ADMIN_ORIGIN ? url.origin !== env.ADMIN_ORIGIN : !local) {
+        throw new HttpError(403, '请从正式管理域名登录。')
+    }
+    return url
+}
+
+export async function keyCount(env) {
+    const row = await getDatabase(env).prepare('SELECT COUNT(*) AS total FROM passkeys').first()
+    return row.total
+}
+
+function sessionKey(env) {
+    if (!env.SESSION_SECRET) throw new HttpError(503, '未配置会话密钥。')
     return crypto.subtle.importKey(
-        'raw', encoder.encode(env.SESSION_SECRET || env.ADMIN_PASSWORD),
+        'raw', encoder.encode(env.SESSION_SECRET),
         { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']
     )
 }
@@ -54,9 +69,9 @@ function cookie(request, value, maxAge) {
     return `${SESSION_COOKIE}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`
 }
 
-export async function createSession(request, env) {
-    const expires = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE
-    const payload = `${expires}.${crypto.randomUUID()}`
+export async function createSession(request, env, method) {
+    const issued = Math.floor(Date.now() / 1000)
+    const payload = `${issued}.${crypto.randomUUID()}.${method}`
     const signature = await crypto.subtle.sign('HMAC', await sessionKey(env), encoder.encode(payload))
     const hex = Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, '0')).join('')
     return cookie(request, `${payload}.${hex}`, SESSION_MAX_AGE)
@@ -66,21 +81,28 @@ export function clearSession(request) {
     return cookie(request, '', 0)
 }
 
-export async function isAuthenticated(request, env) {
-    if (!env.ADMIN_PASSWORD) return false
+export async function getSession(request, env, count) {
     const cookies = request.headers.get('Cookie') || ''
-    const match = cookies.match(/(?:^|;\s*)blueslink_session=([0-9]{1,12}\.[0-9a-f-]{36})\.([0-9a-f]{64})(?:;|$)/)
-    if (!match || Number(match[1].split('.')[0]) <= Math.floor(Date.now() / 1000)) return false
+    const match = cookies.match(/(?:^|;\s*)blueslink_session=((\d{1,12})\.([0-9a-f-]{36})\.(password|passkey))\.([0-9a-f]{64})(?:;|$)/)
+    if (!match) return null
+    const [, payload, issued, id, method, hex] = match
+    const age = Math.floor(Date.now() / 1000) - Number(issued)
+    if (age < 0 || age >= SESSION_MAX_AGE) return null
+    const signature = Uint8Array.from(hex.match(/../g), byte => parseInt(byte, 16))
+    if (!await crypto.subtle.verify('HMAC', await sessionKey(env), signature, encoder.encode(payload))) return null
 
-    const signature = Uint8Array.from(match[2].match(/../g), byte => parseInt(byte, 16))
-    return crypto.subtle.verify('HMAC', await sessionKey(env), signature, encoder.encode(match[1]))
+    // 第一把密钥启用时，所有密码登录的旧会话立即失效。
+    const keys = count ?? await keyCount(env)
+    if (method === 'password' ? keys !== 0 || !env.ADMIN_PASSWORD : keys === 0) return null
+    return { id, age, keys }
 }
 
 export async function requireAuth(request, env) {
-    if (!await isAuthenticated(request, env)) {
-        throw new HttpError(401, '请先登录。')
-    }
+    adminOrigin(request, env)
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) checkOrigin(request)
+    const session = await getSession(request, env)
+    if (!session) throw new HttpError(401, '请先登录。')
+    return session
 }
 
 export async function passwordMatches(password, expected) {

@@ -4,11 +4,14 @@
   "description": "A URL Shortener created using Cloudflare Pages",
   "main": "index.js",
   "dependencies": {
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
+    "uqr": "0.1.3",
     "wrangler": "^3.5.1"
   },
-  "devDependencies": {},
   "scripts": {
-    "dev": "wrangler pages dev . --d1=short",
+    "build": "node build.mjs",
+    "dev": "npm run build && wrangler pages dev dist --d1=short",
     "clear": "kill -9 $(pgrep workerd)",
     "d1": "wrangler d1 execute short --local --file=./short.sql"
   },

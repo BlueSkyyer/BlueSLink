@@ -1,5 +1,5 @@
 import { errorResponse, getDatabase, HttpError, jsonResponse, readJson, requireAuth } from '../_auth.js'
-import { createLink, LINK_FIELDS } from '../_links.js'
+import { createLink, LINK_FIELDS, linkCategory } from '../_links.js'
 
 export async function onRequest({ request, env }) {
     try {
@@ -8,6 +8,10 @@ export async function onRequest({ request, env }) {
             const params = new URL(request.url).searchParams
             const search = (params.get('search') || '').trim()
             const status = params.get('status')
+            const category = params.get('category') || 'all'
+            if (!['all', 'baidu', 'quark', 'other'].includes(category)) {
+                throw new HttpError(400, '不支持此链接分类。')
+            }
             if (status !== null && !['', 'all', '0', '1'].includes(status)) {
                 throw new HttpError(400, '状态筛选必须为 0、1 或 all。')
             }
@@ -18,16 +22,19 @@ export async function onRequest({ request, env }) {
                     SELECT ${LINK_FIELDS}
                     FROM links l
                     WHERE (? IS NULL OR l.status = ?)
-                      AND (? = '' OR instr(lower(l.url), lower(?)) > 0 OR instr(lower(l.slug), lower(?)) > 0)
+                      AND (? = '' OR instr(lower(l.url), lower(?)) > 0
+                           OR instr(lower(l.slug), lower(?)) > 0 OR instr(lower(l.note), lower(?)) > 0)
                     ORDER BY l.id DESC
-                `).bind(filter, filter, search, search, search),
+                `).bind(filter, filter, search, search, search, search),
                 db.prepare(`
                     SELECT COUNT(*) AS total, COUNT(CASE WHEN status = 1 THEN 1 END) AS active,
                         (SELECT COUNT(*) FROM logs WHERE EXISTS (SELECT 1 FROM links WHERE links.slug = logs.slug)) AS clicks
                     FROM links
                 `)
             ])
-            return jsonResponse({ links: list.results, stats: totals.results[0] })
+            const links = list.results.map(link => ({ ...link, category: linkCategory(link.url) }))
+                .filter(link => category === 'all' || link.category === category)
+            return jsonResponse({ links, stats: totals.results[0] })
         }
         if (request.method === 'POST') {
             const result = await createLink(getDatabase(env), request, await readJson(request))
