@@ -1,277 +1,896 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="asset/img/favicon.png"  >
+    <link rel="icon" href="asset/img/blueslink-logo.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>short</title>
+    <meta name="theme-color" content="#0b6bcb" />
+    <title>BlueSLink · 私人短链控制台</title>
     <style>
       :root {
-        --color-primary: #5c7cfa;
-        --color-primary-dark: #4263eb;
-        --color-primary-alpha: #5c7cfa50;
-
-        --body-color: #495057;
-        --body-bg: #f8f9fa;
-
-        --border-color: #dee2e6;
-      }
-
-      body {
-        max-width: 30rem;
-        margin-left: auto;
-        margin-right: auto;
-        padding-left: 2rem;
-        padding-right: 2rem;
-        color: var(--body-color);
-        background: var(--body-bg);
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        line-height: 1.5;
-        -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-        text-rendering: optimizelegibility;
+        --blue-950: #092445;
+        --blue-900: #0b315f;
+        --blue-800: #0b4f97;
+        --blue-700: #0b6bcb;
+        --blue-600: #1687ed;
+        --blue-500: #43b4ff;
+        --blue-100: #e8f4ff;
+        --blue-50: #f4f9ff;
+        --ink: #17324f;
+        --muted: #7690ac;
+        --line: #dfebf7;
+        --panel: rgba(255, 255, 255, .88);
+        --success: #149b72;
+        --danger: #d95368;
+        --shadow: 0 24px 70px rgba(27, 91, 153, .12);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: #f4f8fc;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
       }
 
-      a {
-        color: var(--color-primary);
-        text-decoration: none;
-        transition: color .3s;
-      }
+      * { box-sizing: border-box; }
 
-      a:hover {
-        color: var(--color-primary);
-        text-decoration: underline;
-      }
-
-      h1 {
-        font-size: 5rem;
-        font-weight: 300;
-        text-align: center;
-        opacity: .2;
-      }
-
-      main[x-cloak] {
-        opacity: 0;
-      }
-
-      main:not([x-cloak]) {
-        opacity: 1;
-        transition: opacity .3s;
-      }
-
-      input {
-        -webkit-appearance: none;
-        appearance: none;
-        display: block;
-        width: 100%;
-        padding: .5rem 1rem;
-        border: 1px solid var(--border-color);
-        border-radius: .25rem;
-        box-sizing: border-box;
-        color: #33404d;
-        line-height: inherit;
-        font-size: 1rem;
-        transition: border .3s, box-shadow .3s;
-      }
-
-      input:focus {
-        box-shadow: 0 0 0 .25rem var(--color-primary-alpha);
-        border-color: var(--color-primary);
-        outline: 0;
-      }
-
-      details {
-        margin: 1rem 0 2rem;
-        border: 1px solid var(--border-color);
-        border-radius: .25rem;
-        transition: background .3s;
-      }
-
-      details[open] {
-        background: #fff;
-      }
-
-      details summary {
-        padding: .5rem 1rem;
-        font-weight: 500;
-        user-select: none;
-        cursor: pointer;
-        opacity: .8;
-        outline: 0;
-      }
-
-      details div {
-        padding: 1rem;
-        border-top: 1px solid var(--border-color);
-      }
-
-      details small {
+      body {
+        min-width: 320px;
+        min-height: 100vh;
         margin: 0;
-        font-size: .875rem;
-        line-height: 2;
+        background:
+          radial-gradient(circle at 6% -10%, rgba(91, 190, 255, .26), transparent 34rem),
+          radial-gradient(circle at 94% 10%, rgba(90, 141, 255, .15), transparent 29rem),
+          #f5f9fd;
       }
 
-      button {
-        appearance: none;
-        display: flex;
-        justify-content: center;
+      button,
+      input,
+      select { font: inherit; }
+
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .6; }
+      a { color: inherit; text-decoration: none; }
+
+      .hidden { display: none !important; }
+
+      .brand {
+        display: inline-flex;
         align-items: center;
+        gap: 11px;
+        color: var(--blue-800);
+        font-size: 18px;
+        font-weight: 760;
+        letter-spacing: -.035em;
+      }
+
+      .brand img {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        box-shadow: 0 10px 24px rgba(28, 126, 226, .2);
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--blue-600);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .login-view {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 28px;
+      }
+
+      .login-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, .95fr) minmax(360px, .8fr);
+        width: min(100%, 1000px);
+        min-height: 590px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, .8);
+        border-radius: 30px;
+        background: rgba(255, 255, 255, .7);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .login-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 44px;
+        background: linear-gradient(148deg, #e9f6ff 0%, #f6fbff 58%, #eef3ff 100%);
+      }
+
+      .login-panel h1 {
+        max-width: 390px;
+        margin: 70px 0 16px;
+        color: var(--blue-950);
+        font-size: clamp(34px, 5vw, 54px);
+        line-height: 1.08;
+        letter-spacing: -.06em;
+      }
+
+      .login-panel .lead {
+        max-width: 370px;
+        margin: 0;
+        color: #63809c;
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .login-points {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 32px;
+      }
+
+      .login-point {
+        padding: 9px 12px;
+        border: 1px solid rgba(88, 157, 216, .2);
+        border-radius: 999px;
+        color: #5280a6;
+        background: rgba(255, 255, 255, .62);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .login-footer {
+        color: #8ba6be;
+        font-size: 12px;
+      }
+
+      .login-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 52px clamp(30px, 6vw, 72px);
+        background: rgba(255, 255, 255, .9);
+      }
+
+      .login-card h2 {
+        margin: 0 0 9px;
+        color: var(--blue-950);
+        font-size: 28px;
+        letter-spacing: -.045em;
+      }
+
+      .login-card .subtext {
+        margin: 0 0 30px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .field-label {
+        display: block;
+        margin: 0 0 8px;
+        color: #496781;
+        font-size: 13px;
+        font-weight: 720;
+      }
+
+      .field,
+      .select {
         width: 100%;
-        margin-bottom: 5rem;
-        padding: .5rem .75rem;
-        border: 1px solid var(--color-primary);
-        border-radius: .25rem;
-        background: var(--color-primary);
+        min-height: 48px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        outline: none;
+        color: var(--ink);
+        background: #fbfdff;
+        transition: border-color .2s, box-shadow .2s, background .2s;
+      }
+
+      .field::placeholder { color: #a2b5c8; }
+      .field:focus,
+      .select:focus { border-color: #6bb9ef; box-shadow: 0 0 0 4px rgba(55, 164, 237, .13); background: #fff; }
+
+      .password-wrap { position: relative; }
+      .password-wrap .field { padding-right: 52px; }
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        width: 34px;
+        height: 34px;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 9px;
+        color: #7190aa;
+        background: transparent;
+      }
+      .password-toggle:hover { background: var(--blue-50); color: var(--blue-700); }
+
+      .primary-button,
+      .secondary-button,
+      .danger-button,
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        font-weight: 720;
+        transition: transform .2s, box-shadow .2s, background .2s, border-color .2s;
+      }
+
+      .primary-button {
+        min-height: 48px;
+        padding: 0 18px;
         color: #fff;
-        font-size: 1rem;
-        font-weight: 500;
-        line-height: inherit;
-        cursor: pointer;
-        user-select: none;
-        transition: border .3s, background .3s,;
+        background: linear-gradient(135deg, #1281df, #0a5fb9);
+        box-shadow: 0 10px 22px rgba(17, 119, 205, .2);
+      }
+      .primary-button:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(17, 119, 205, .26); }
+      .login-submit { width: 100%; margin-top: 20px; }
+
+      .secondary-button {
+        min-height: 42px;
+        padding: 0 14px;
+        border-color: var(--line);
+        color: #55738f;
+        background: rgba(255, 255, 255, .75);
+      }
+      .secondary-button:hover { border-color: #a9cfe9; color: var(--blue-700); background: #fff; }
+
+      .danger-button {
+        min-height: 36px;
+        padding: 0 11px;
+        border-color: #f3d7dc;
+        color: var(--danger);
+        background: #fff8f9;
+        font-size: 12px;
+      }
+      .danger-button:hover { background: #fff0f2; }
+
+      .icon-button {
+        width: 36px;
+        height: 36px;
+        border-color: transparent;
+        color: #6f8ca5;
+        background: transparent;
+      }
+      .icon-button:hover { color: var(--blue-700); background: var(--blue-50); }
+
+      .form-error {
+        min-height: 22px;
+        margin: 14px 0 0;
+        color: var(--danger);
+        font-size: 13px;
+        line-height: 1.6;
       }
 
-      button:hover {
-        border-color: var(--color-primary-dark);
-        background: var(--color-primary-dark);
+      .login-security {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-top: 22px;
+        color: #8ba0b3;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .login-security svg { flex: 0 0 auto; margin-top: 2px; color: #54a6dc; }
+
+      .dashboard-view { min-height: 100vh; }
+
+      .dashboard-shell { width: min(100% - 40px, 1340px); margin: 0 auto; padding: 24px 0 48px; }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 58px;
+        margin-bottom: 38px;
       }
 
-      button:focus {
-        box-shadow: 0 0 0 .25rem var(--color-primary-alpha);
-        border-color: var(--color-primary);
-        outline: 0;
+      .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+      .private-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 11px;
+        border: 1px solid #d5e9f8;
+        border-radius: 999px;
+        color: #4c87ae;
+        background: rgba(255, 255, 255, .68);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .private-badge::before { width: 7px; height: 7px; border-radius: 50%; background: #37bd93; content: ''; }
+
+      .logout-button { color: #7490a8; font-size: 13px; font-weight: 650; }
+      .logout-button:hover { color: var(--danger); }
+
+      .hero {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 26px;
+        margin-bottom: 28px;
       }
 
-      button:disabled {
-        background: var(--color-primary);
-        border-color: var(--color-primary);
-        opacity: .6;
-        cursor: not-allowed;
+      .hero h1 {
+        margin: 0;
+        color: var(--blue-950);
+        font-size: clamp(28px, 4vw, 43px);
+        letter-spacing: -.06em;
+      }
+      .hero p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+      .hero .primary-button { min-width: 150px; }
+
+      .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 22px; }
+
+      .stat-card {
+        position: relative;
+        overflow: hidden;
+        padding: 20px 21px;
+        border: 1px solid rgba(255, 255, 255, .84);
+        border-radius: 18px;
+        background: var(--panel);
+        box-shadow: 0 8px 30px rgba(42, 98, 147, .055);
+      }
+      .stat-card::after { position: absolute; right: -18px; bottom: -32px; width: 100px; height: 100px; border-radius: 50%; background: var(--blue-100); content: ''; }
+      .stat-label { position: relative; z-index: 1; color: #7892a9; font-size: 12px; font-weight: 700; }
+      .stat-value { position: relative; z-index: 1; margin-top: 8px; color: var(--blue-950); font-size: 29px; font-weight: 760; letter-spacing: -.05em; }
+      .stat-hint { position: relative; z-index: 1; margin-top: 3px; color: #9aafc2; font-size: 11px; }
+
+      .links-panel {
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, .9);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, .86);
+        box-shadow: 0 15px 50px rgba(40, 97, 146, .075);
       }
 
-      button.loading::before {
-        content: '';
-        display: inline-block;
-        margin-right: .5rem;
-        border: 2px solid #fff;
-        border-top-color: transparent;
-        border-bottom-color: transparent;
-        border-radius: 50%;
-        width: .75rem;
-        height: .75rem;
-        animation: rotate .5s linear infinite;
+      .panel-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 19px 21px;
+        border-bottom: 1px solid #eaf1f7;
       }
+      .panel-title { margin: 0; color: var(--blue-950); font-size: 16px; font-weight: 750; letter-spacing: -.02em; }
+      .panel-subtitle { margin: 4px 0 0; color: #91a5b8; font-size: 12px; }
+      .toolbar-controls { display: flex; align-items: center; gap: 9px; }
+      .search-box { position: relative; min-width: min(280px, 26vw); }
+      .search-box svg { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: #9db0c0; pointer-events: none; }
+      .search-box .field { min-height: 40px; padding-left: 37px; border-radius: 10px; font-size: 13px; }
+      .select { min-height: 40px; width: auto; min-width: 105px; border-radius: 10px; color: #5e7992; font-size: 13px; }
 
-      footer {
-        padding: 1rem;
-        border-top: 1px solid var(--border-color);
-        text-align: center;
-        opacity: .5;
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 850px; }
+      th { padding: 13px 21px; color: #9aafc1; background: #fbfdff; font-size: 11px; font-weight: 750; letter-spacing: .04em; text-align: left; text-transform: uppercase; }
+      td { padding: 16px 21px; border-top: 1px solid #edf3f8; color: #5c7892; font-size: 13px; vertical-align: middle; }
+      tbody tr { transition: background .2s; }
+      tbody tr:hover { background: #fafdff; }
+      .slug-cell { color: var(--blue-800); font-weight: 760; }
+      .url-cell { display: flex; align-items: center; gap: 10px; max-width: 390px; }
+      .url-icon { display: grid; flex: 0 0 auto; width: 31px; height: 31px; place-items: center; border-radius: 9px; color: var(--blue-700); background: var(--blue-100); }
+      .url-info { min-width: 0; }
+      .url-title { overflow: hidden; color: #355570; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+      .url-domain { overflow: hidden; margin-top: 3px; color: #9aafc1; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+      .status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+      .status::before { width: 6px; height: 6px; border-radius: 50%; content: ''; }
+      .status.active { color: #158a68; background: #e9faf4; }
+      .status.active::before { background: #1dc18c; }
+      .status.paused { color: #a16c2c; background: #fff5e8; }
+      .status.paused::before { background: #e5a449; }
+      .clicks { color: #6b86a0; font-variant-numeric: tabular-nums; }
+      .actions { display: flex; align-items: center; justify-content: flex-end; gap: 3px; white-space: nowrap; }
+      .empty-state { padding: 70px 20px; color: #8da4b8; text-align: center; }
+      .empty-icon { display: grid; width: 54px; height: 54px; margin: 0 auto 14px; place-items: center; border-radius: 17px; color: var(--blue-600); background: var(--blue-100); }
+      .empty-state strong { display: block; margin-bottom: 6px; color: #557590; font-size: 15px; }
+      .empty-state span { font-size: 13px; }
+
+      .modal-backdrop {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(7, 31, 57, .34);
+        backdrop-filter: blur(8px);
       }
-
-      footer i {
-        font-style: normal;
-        color: #ff8787;
+      .modal {
+        width: min(100%, 520px);
+        padding: 27px;
+        border: 1px solid rgba(255, 255, 255, .8);
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 25px 80px rgba(8, 47, 86, .24);
       }
+      .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 22px; }
+      .modal h2 { margin: 0; color: var(--blue-950); font-size: 21px; letter-spacing: -.04em; }
+      .modal-description { margin: 6px 0 0; color: #91a5b8; font-size: 12px; line-height: 1.6; }
+      .modal-close { flex: 0 0 auto; }
+      .form-row { margin-bottom: 16px; }
+      .form-help { display: block; margin-top: 7px; color: #94aabd; font-size: 11px; line-height: 1.6; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
 
-      .success,
-      .error {
-        margin-bottom: 1rem;
-        padding: .5rem 1rem;
-        border-radius: .25rem;
-        color: #fff;
-        text-align: center;
-        opacity: 1;
-        transition: opacity .3s;
+      .toast {
+        position: fixed;
+        z-index: 20;
+        right: 24px;
+        bottom: 24px;
+        max-width: min(360px, calc(100vw - 48px));
+        padding: 13px 16px;
+        border: 1px solid #d7e9f7;
+        border-radius: 12px;
+        color: #38627e;
+        background: #fff;
+        box-shadow: 0 15px 40px rgba(20, 74, 120, .16);
+        font-size: 13px;
+        font-weight: 650;
       }
+      .toast.error { border-color: #f0d4da; color: #a74f61; background: #fff8f9; }
 
-      .success {
-        border: 1px solid #12b886;
-        background: #38d9a9;
-      }
+      .loading-bar { height: 3px; overflow: hidden; background: var(--blue-100); }
+      .loading-bar::after { display: block; width: 35%; height: 100%; background: var(--blue-600); content: ''; animation: loading 1s ease-in-out infinite; }
+      @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(310%); } }
 
-      .error {
-        border: 1px solid #fa5252;
-        background: #ff8787;
-      }
-
-      @keyframes rotate {
-        100% {
-          transform: rotate(360deg);
-        }
+      @media (max-width: 760px) {
+        .login-view { padding: 16px; }
+        .login-layout { display: block; min-height: auto; border-radius: 23px; }
+        .login-panel { padding: 28px 24px 25px; }
+        .login-panel h1 { margin: 42px 0 12px; font-size: 38px; }
+        .login-panel .lead { font-size: 14px; }
+        .login-footer { margin-top: 35px; }
+        .login-card { padding: 30px 24px 34px; }
+        .dashboard-shell { width: min(100% - 28px, 1340px); padding-top: 15px; }
+        .topbar { margin-bottom: 28px; }
+        .private-badge { display: none; }
+        .hero { display: block; }
+        .hero .primary-button { width: 100%; margin-top: 20px; }
+        .stats-grid { gap: 9px; }
+        .stat-card { padding: 15px 12px; }
+        .stat-value { font-size: 24px; }
+        .stat-hint { display: none; }
+        .panel-toolbar { display: block; padding: 17px 14px; }
+        .toolbar-controls { margin-top: 15px; }
+        .search-box { flex: 1; min-width: 0; }
+        .search-box .field { width: 100%; }
+        .select { min-width: 94px; }
+        th, td { padding-right: 14px; padding-left: 14px; }
+        .modal { padding: 22px 18px; }
       }
     </style>
   </head>
   <body>
-    <header><h1>short</h1></header>
-    <main x-data="app" x-cloak>
-      <p x-show.transition.opacity="alert" :class="alert?.type" x-text="alert?.message"></p>
-      <input placeholder="输入要缩短的网址..." x-model="url" x-ref="url" />
-      <details>
-        <summary>自定义设置</summary>
-        <div>
-          <input placeholder="slug" x-model="slug" />
-          <small>Slug 默认是随机生成的短 id。</small>
+    <div id="loadingView" class="loading-bar"></div>
+
+    <section id="loginView" class="login-view hidden">
+      <div class="login-layout">
+        <div class="login-panel">
+          <div>
+            <a class="brand" href="/">
+              <img src="asset/img/blueslink-logo.svg" alt="BlueSLink" />
+              <span>BlueSLink</span>
+            </a>
+            <h1>你的链接，<br />一处管理。</h1>
+            <p class="lead">私人短链控制台。创建、整理和追踪你的所有链接，公开分享依旧保持轻量快速。</p>
+            <div class="login-points">
+              <span class="login-point">仅自己可创建</span>
+              <span class="login-point">D1 数据持久化</span>
+              <span class="login-point">公开短链照常跳转</span>
+            </div>
+          </div>
+          <div class="login-footer">BlueSLink · Private link workspace</div>
         </div>
-      </details>
-      <button :class="{ loading }" :disabled="loading || isValidated()" @click="submit($refs, $nextTick)">生成</button>
-    </main>
-    <footer>
-     service
-    </footer>
-    <script src="asset/js/alpine.js"></script>
+
+        <div class="login-card">
+          <p class="eyebrow">Private workspace</p>
+          <h2>欢迎回来</h2>
+          <p class="subtext">输入管理员密码，进入你的短链管理后台。</p>
+          <form id="loginForm">
+            <label class="field-label" for="password">管理员密码</label>
+            <div class="password-wrap">
+              <input id="password" class="field" type="password" autocomplete="current-password" placeholder="输入 ADMIN_PASSWORD" required />
+              <button id="passwordToggle" class="password-toggle" type="button" aria-label="显示密码">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </button>
+            </div>
+            <p id="loginError" class="form-error" role="alert"></p>
+            <button id="loginButton" class="primary-button login-submit" type="submit">进入管理后台</button>
+          </form>
+          <div class="login-security">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
+            <span>管理接口使用安全 Cookie 会话保护。已有短链无需登录，访客仍可正常访问。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="dashboard-view hidden">
+      <div class="dashboard-shell">
+        <header class="topbar">
+          <a class="brand" href="/">
+            <img src="asset/img/blueslink-logo.svg" alt="BlueSLink" />
+            <span>BlueSLink</span>
+          </a>
+          <div class="topbar-actions">
+            <span class="private-badge">私人工作区</span>
+            <button id="logoutButton" class="logout-button" type="button">退出登录</button>
+          </div>
+        </header>
+
+        <main>
+          <div class="hero">
+            <div>
+              <p class="eyebrow">Link workspace</p>
+              <h1>链接总览</h1>
+              <p>集中管理你的短链，保持分享清晰有序。</p>
+            </div>
+            <button id="createButton" class="primary-button" type="button">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              创建短链
+            </button>
+          </div>
+
+          <section class="stats-grid" aria-label="链接统计">
+            <article class="stat-card"><div class="stat-label">全部链接</div><div id="totalStat" class="stat-value">0</div><div class="stat-hint">已创建的短链总数</div></article>
+            <article class="stat-card"><div class="stat-label">正常运行</div><div id="activeStat" class="stat-value">0</div><div class="stat-hint">当前可访问的链接</div></article>
+            <article class="stat-card"><div class="stat-label">累计访问</div><div id="clicksStat" class="stat-value">0</div><div class="stat-hint">所有公开短链的访问次数</div></article>
+          </section>
+
+          <section class="links-panel" aria-label="短链列表">
+            <div class="panel-toolbar">
+              <div>
+                <h2 class="panel-title">我的短链</h2>
+                <p class="panel-subtitle">点击复制，或随时编辑和停用。</p>
+              </div>
+              <div class="toolbar-controls">
+                <div class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                  <input id="searchInput" class="field" type="search" placeholder="搜索短链或原始网址" aria-label="搜索短链或原始网址" />
+                </div>
+                <select id="statusFilter" class="select" aria-label="筛选状态">
+                  <option value="all">全部状态</option>
+                  <option value="1">正常</option>
+                  <option value="0">已停用</option>
+                </select>
+                <button id="refreshButton" class="icon-button" type="button" aria-label="刷新列表" title="刷新列表">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="tableLoading" class="loading-bar hidden"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>短链</th><th>原始链接</th><th>状态</th><th>访问</th><th>创建时间</th><th></th></tr></thead>
+                <tbody id="linksTable"></tbody>
+              </table>
+              <div id="emptyState" class="empty-state hidden">
+                <div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg></div>
+                <strong id="emptyTitle">还没有短链</strong>
+                <span id="emptyText">创建第一个短链，开始管理你的分享地址。</span>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <div id="linkModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <h2 id="modalTitle">创建短链</h2>
+            <p id="modalDescription" class="modal-description">输入一个原始网址，生成便于分享的短链接。</p>
+          </div>
+          <button id="closeModalButton" class="icon-button modal-close" type="button" aria-label="关闭"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
+        <form id="linkForm">
+          <div class="form-row">
+            <label class="field-label" for="urlInput">原始链接</label>
+            <input id="urlInput" class="field" type="url" placeholder="https://example.com/share" required />
+          </div>
+          <div class="form-row">
+            <label class="field-label" for="slugInput">自定义短链标识 <span style="color:#9aafc1;font-weight:500">（可选）</span></label>
+            <input id="slugInput" class="field" type="text" maxlength="32" placeholder="例如：my-file" pattern="[A-Za-z0-9_-]{2,32}" />
+            <small class="form-help">留空自动生成。支持 2–32 位字母、数字、下划线或连字符。Slug 就是短链最后的一段路径，例如 /my-file。</small>
+          </div>
+          <div id="statusRow" class="form-row hidden">
+            <label class="field-label" for="statusInput">链接状态</label>
+            <select id="statusInput" class="select" style="width:100%"><option value="1">正常访问</option><option value="0">停用链接</option></select>
+          </div>
+          <p id="linkError" class="form-error" role="alert"></p>
+          <div class="modal-actions">
+            <button id="cancelModalButton" class="secondary-button" type="button">取消</button>
+            <button id="saveLinkButton" class="primary-button" type="submit">生成短链</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
     <script>
-      const app = {
-        url: '',
-        slug: '',
-        alert: null,
-        loading: false,
-        isValidated () {
-          return !/^https?:\/\/.{3,}/.test(this.url)
-        },
-        submit ($refs, $nextTick) {
-          if (!this.url) {
-            this.alert = { type: 'error', message: '缺少必需的参数：url。' }
-            return
-          }
+      const state = {
+        editingSlug: null,
+        links: [],
+        searchTimer: null,
+        toastTimer: null
+      }
 
-          if (this.isValidated()) {
-            this.alert = { type: 'error', message: '非法格式：url。' }
-            return
-          }
+      const $ = (selector) => document.querySelector(selector)
+      const loginView = $('#loginView')
+      const dashboardView = $('#dashboardView')
+      const loadingView = $('#loadingView')
 
-          this.alert = null
-          this.loading = true
+      function show(view) {
+        loginView.classList.toggle('hidden', view !== 'login')
+        dashboardView.classList.toggle('hidden', view !== 'dashboard')
+        loadingView.classList.add('hidden')
+      }
 
-          const body = { url: this.url }
-          if (this.slug) body.slug = this.slug
+      function showToast(message, error = false) {
+        const toast = $('#toast')
+        toast.textContent = message
+        toast.classList.toggle('error', error)
+        toast.classList.remove('hidden')
+        clearTimeout(state.toastTimer)
+        state.toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200)
+      }
 
-          fetch('/create', {
-            method: 'post',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(body)
-          })
-            .then(res => res.json())
-            .then(res => {
-              this.loading = false
-              if (res.message) {
-                this.alert = { type: 'error', message: res.message }
-                return
-              }
+      function setBusy(button, busy, busyText) {
+        if (!button.dataset.label) button.dataset.label = button.textContent.trim()
+        button.disabled = busy
+        button.textContent = busy ? busyText : button.dataset.label
+      }
 
-              this.url = res.link
+      async function api(path, options = {}) {
+        const headers = { ...(options.body ? { 'content-type': 'application/json' } : {}), ...(options.headers || {}) }
+        const response = await fetch(path, { ...options, headers, credentials: 'same-origin' })
+        const data = await response.json().catch(() => ({}))
+        if (response.status === 401) {
+          show('login')
+          throw new Error('登录已过期，请重新登录。')
+        }
+        if (!response.ok) throw new Error(data.message || `请求失败（${response.status}）`)
+        return data
+      }
 
-              $nextTick(() => {
-                $refs.url.select()
-                this.alert = { type: 'success', message: `链接 ${document.execCommand('Copy') ? '复制' : '生成'} ` }
-              })
-            })
-            .catch(e => {
-              this.alert = { type: 'error', message: e.message }
-              this.loading = false
-            })
+      function shortUrl(slug) {
+        return `${location.origin}/${encodeURIComponent(slug)}`
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[character]))
+      }
+
+      function displayDomain(url) {
+        try { return new URL(url).hostname }
+        catch { return '原始网址' }
+      }
+
+      function displayTitle(url) {
+        try {
+          const parsed = new URL(url)
+          return parsed.pathname === '/' ? parsed.hostname : `${parsed.hostname}${parsed.pathname}`
+        } catch { return url }
+      }
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString('zh-CN')
+      }
+
+      function formatDate(value) {
+        if (!value) return '—'
+        return String(value).replace('年', ' / ').replace('月', ' / ').replace('日', '')
+      }
+
+      function renderStats(stats = {}) {
+        $('#totalStat').textContent = formatNumber(stats.total)
+        $('#activeStat').textContent = formatNumber(stats.active)
+        $('#clicksStat').textContent = formatNumber(stats.clicks)
+      }
+
+      function renderLinks(links) {
+        const table = $('#linksTable')
+        const empty = $('#emptyState')
+        state.links = links
+        if (!links.length) {
+          table.innerHTML = ''
+          empty.classList.remove('hidden')
+          const searching = $('#searchInput').value.trim() || $('#statusFilter').value !== 'all'
+          $('#emptyTitle').textContent = searching ? '没有找到匹配链接' : '还没有短链'
+          $('#emptyText').textContent = searching ? '试试调整关键词或筛选条件。' : '创建第一个短链，开始管理你的分享地址。'
+          return
+        }
+        empty.classList.add('hidden')
+        table.innerHTML = links.map(link => {
+          const url = escapeHtml(link.url)
+          const slug = escapeHtml(link.slug)
+          const linkHref = escapeHtml(shortUrl(link.slug))
+          const title = escapeHtml(displayTitle(link.url))
+          const domain = escapeHtml(displayDomain(link.url))
+          const status = Number(link.status) === 1
+          return `<tr>
+            <td><a class="slug-cell" href="/${encodeURIComponent(link.slug)}" target="_blank" rel="noopener">/${slug}</a></td>
+            <td><div class="url-cell"><span class="url-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg></span><span class="url-info"><span class="url-title" title="${url}">${title}</span><span class="url-domain">${domain}</span></span></div></td>
+            <td><span class="status ${status ? 'active' : 'paused'}">${status ? '正常' : '已停用'}</span></td>
+            <td class="clicks">${formatNumber(link.clicks)}</td>
+            <td>${escapeHtml(formatDate(link.create_time))}</td>
+            <td><div class="actions"><button class="icon-button" data-action="copy" data-slug="${slug}" title="复制短链" aria-label="复制短链"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg></button><button class="icon-button" data-action="edit" data-slug="${slug}" title="编辑" aria-label="编辑"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 16-.7 4.7L8 20l11.3-11.3a2.4 2.4 0 0 0-3.4-3.4L4 16Z"/><path d="m14.5 6.5 3 3"/></svg></button><button class="icon-button" data-action="toggle" data-slug="${slug}" title="${status ? '停用' : '启用'}" aria-label="${status ? '停用' : '启用'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v9"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></button><button class="icon-button" data-action="delete" data-slug="${slug}" title="删除" aria-label="删除"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+          </tr>`
+        }).join('')
+      }
+
+      async function loadLinks() {
+        const loading = $('#tableLoading')
+        loading.classList.remove('hidden')
+        const params = new URLSearchParams()
+        const search = $('#searchInput').value.trim()
+        const status = $('#statusFilter').value
+        if (search) params.set('search', search)
+        if (status !== 'all') params.set('status', status)
+        try {
+          const data = await api(`/api/links?${params}`)
+          renderStats(data.stats)
+          renderLinks(data.links || [])
+        } catch (error) {
+          if (dashboardView.classList.contains('hidden')) return
+          showToast(error.message, true)
+        } finally {
+          loading.classList.add('hidden')
         }
       }
+
+      function openModal(link = null) {
+        state.editingSlug = link?.slug || null
+        $('#modalTitle').textContent = link ? '编辑短链' : '创建短链'
+        $('#modalDescription').textContent = link ? '更新原始地址、短链标识或访问状态。' : '输入一个原始网址，生成便于分享的短链接。'
+        $('#urlInput').value = link?.url || ''
+        $('#slugInput').value = link?.slug || ''
+        $('#statusInput').value = String(link?.status ?? 1)
+        $('#statusRow').classList.toggle('hidden', !link)
+        $('#saveLinkButton').dataset.label = link ? '保存修改' : '生成短链'
+        $('#saveLinkButton').textContent = link ? '保存修改' : '生成短链'
+        $('#linkError').textContent = ''
+        $('#linkModal').classList.remove('hidden')
+        setTimeout(() => $('#urlInput').focus(), 0)
+      }
+
+      function closeModal() {
+        $('#linkModal').classList.add('hidden')
+        state.editingSlug = null
+      }
+
+      async function saveLink(event) {
+        event.preventDefault()
+        const button = $('#saveLinkButton')
+        const editingSlug = state.editingSlug
+        const payload = { url: $('#urlInput').value.trim(), slug: $('#slugInput').value.trim() }
+        if (!payload.slug && !editingSlug) delete payload.slug
+        if (editingSlug) payload.status = Number($('#statusInput').value)
+        $('#linkError').textContent = ''
+        setBusy(button, true, '保存中…')
+        try {
+          const path = editingSlug ? `/api/links/${encodeURIComponent(editingSlug)}` : '/api/links'
+          await api(path, { method: editingSlug ? 'PATCH' : 'POST', body: JSON.stringify(payload) })
+          closeModal()
+          await loadLinks()
+          showToast(editingSlug ? '短链已更新。' : '短链创建成功。')
+        } catch (error) {
+          $('#linkError').textContent = error.message
+        } finally {
+          setBusy(button, false)
+          button.textContent = editingSlug ? '保存修改' : '生成短链'
+        }
+      }
+
+      async function copyText(value) {
+        try {
+          await navigator.clipboard.writeText(value)
+        } catch {
+          const textarea = document.createElement('textarea')
+          textarea.value = value
+          textarea.style.position = 'fixed'
+          textarea.style.opacity = '0'
+          document.body.appendChild(textarea)
+          textarea.select()
+          document.execCommand('copy')
+          textarea.remove()
+        }
+      }
+
+      async function handleAction(action, slug) {
+        const link = state.links.find(item => item.slug === slug)
+        if (!link) return
+        if (action === 'copy') {
+          await copyText(shortUrl(slug))
+          showToast('短链已复制到剪贴板。')
+          return
+        }
+        if (action === 'edit') { openModal(link); return }
+        if (action === 'toggle') {
+          try {
+            await api(`/api/links/${encodeURIComponent(slug)}`, { method: 'PATCH', body: JSON.stringify({ status: Number(link.status) === 1 ? 0 : 1 }) })
+            await loadLinks()
+            showToast(Number(link.status) === 1 ? '短链已停用。' : '短链已恢复。')
+          } catch (error) { showToast(error.message, true) }
+          return
+        }
+        if (action === 'delete' && confirm(`确定删除 /${slug} 吗？删除后该短链将无法恢复。`)) {
+          try {
+            await api(`/api/links/${encodeURIComponent(slug)}`, { method: 'DELETE' })
+            await loadLinks()
+            showToast('短链已删除。')
+          } catch (error) { showToast(error.message, true) }
+        }
+      }
+
+      async function login(event) {
+        event.preventDefault()
+        const button = $('#loginButton')
+        const error = $('#loginError')
+        error.textContent = ''
+        setBusy(button, true, '验证中…')
+        try {
+          await api('/api/login', { method: 'POST', body: JSON.stringify({ password: $('#password').value }) })
+          $('#password').value = ''
+          show('dashboard')
+          await loadLinks()
+        } catch (reason) {
+          error.textContent = reason.message
+        } finally {
+          setBusy(button, false)
+        }
+      }
+
+      async function boot() {
+        try {
+          const data = await api('/api/me')
+          if (data.authenticated) {
+            show('dashboard')
+            await loadLinks()
+          } else show('login')
+        } catch {
+          show('login')
+        }
+      }
+
+      $('#loginForm').addEventListener('submit', login)
+      $('#passwordToggle').addEventListener('click', () => {
+        const input = $('#password')
+        input.type = input.type === 'password' ? 'text' : 'password'
+      })
+      $('#logoutButton').addEventListener('click', async () => {
+        try { await api('/api/logout', { method: 'POST' }) } finally { show('login'); $('#password').focus() }
+      })
+      $('#createButton').addEventListener('click', () => openModal())
+      $('#closeModalButton').addEventListener('click', closeModal)
+      $('#cancelModalButton').addEventListener('click', closeModal)
+      $('#linkForm').addEventListener('submit', saveLink)
+      $('#linkModal').addEventListener('click', event => { if (event.target === $('#linkModal')) closeModal() })
+      $('#refreshButton').addEventListener('click', loadLinks)
+      $('#statusFilter').addEventListener('change', loadLinks)
+      $('#searchInput').addEventListener('input', () => {
+        clearTimeout(state.searchTimer)
+        state.searchTimer = setTimeout(loadLinks, 260)
+      })
+      $('#linksTable').addEventListener('click', event => {
+        const button = event.target.closest('[data-action]')
+        if (button) handleAction(button.dataset.action, button.dataset.slug)
+      })
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('#linkModal').classList.contains('hidden')) closeModal() })
+
+      boot()
     </script>
   </body>
 </html>
